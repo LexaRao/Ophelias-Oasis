@@ -1,12 +1,12 @@
 
 import cron from "node-cron";
+import { dateOffset, hotelTimeZone } from "../../shared/hotelDate.mjs";
 import supabaseAdmin from "../supabaseAdmin.js";
 
 export async function cancelUnpaidReservations() {
     console.log("Checking unpaid 60-day reservations...");
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = dateOffset();
 
     const { data: bookings, error } = await supabaseAdmin
         .from("bookings")
@@ -20,12 +20,7 @@ export async function cancelUnpaidReservations() {
     }
 
     for (const booking of bookings ?? []) {
-        const arrivalDate = new Date(
-            booking.arrival_date + "T00:00:00"
-        );
-
-        const deadline = new Date(arrivalDate);
-        deadline.setDate(deadline.getDate() - 30);
+        const deadline = dateOffset(-30, booking.arrival_date);
 
         if (today < deadline) {
             continue;
@@ -53,4 +48,4 @@ export async function cancelUnpaidReservations() {
 }
 
 // Run every morning at 8 AM.
-cron.schedule("0 8 * * *", cancelUnpaidReservations);
+cron.schedule("0 8 * * *", cancelUnpaidReservations, { timezone: hotelTimeZone });

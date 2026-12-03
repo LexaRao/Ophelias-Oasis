@@ -2,6 +2,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import PageHeading from "./components/PageHeading";
+import { prepaidRequest } from "./prepaidPayments";
 import { useDemo } from "./demo/DemoContext";
 import { dateOffset, displayDate, money, plans } from "./demo/booking";
 
@@ -26,25 +27,7 @@ export default function Payment() {
         setMessage("");
 
         try {
-            const response = await fetch(
-                "http://localhost:5000/api/payments/create-checkout-session",
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({
-                        amount: state.amount,
-                        reservationId: state.bookingId,
-                    }),
-                }
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.error || "Unable to start payment.");
-            }
+            const data = await prepaidRequest("create-checkout-session", state.bookingId);
 
             // Redirect guest to Stripe Checkout
             window.location.href = data.url;

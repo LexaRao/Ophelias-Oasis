@@ -1,4 +1,5 @@
 import cron from "node-cron";
+import { dateOffset, hotelTimeZone } from "../../shared/hotelDate.mjs";
 import stripe from "../stripe.js";
 import supabaseAdmin from "../supabaseAdmin.js";
 
@@ -7,9 +8,7 @@ export async function chargeDepartureReservations() {
     console.log("Checking departure payments...");
 
     // Use the hotel's local timezone.
-    const today = new Intl.DateTimeFormat("en-CA", {
-        timeZone: process.env.HOTEL_TIME_ZONE || "Australia/Adelaide"
-    }).format(new Date());
+    const today = dateOffset();
 
     const { data: bookings, error } = await supabaseAdmin
         .from("bookings")
@@ -130,6 +129,6 @@ cron.schedule(
     "0 8 * * *",
     chargeDepartureReservations,
     {
-        timezone: process.env.HOTEL_TIME_ZONE || "Australia/Adelaide"
+        timezone: hotelTimeZone
     }
 );

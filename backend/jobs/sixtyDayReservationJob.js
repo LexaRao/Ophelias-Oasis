@@ -1,5 +1,6 @@
 
 import cron from "node-cron";
+import { dateOffset, hotelTimeZone } from "../../shared/hotelDate.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -30,15 +31,8 @@ async function saveSentEmails(emails) {
 export async function checkSixtyDayReservations() {
     console.log("Checking 60-day reservations...");
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const targetDate = new Date(today);
-
     // CHANGE 60 TO 45 WHEN FULLY DONE TO MEET REQUIREMENTS.
-    targetDate.setDate(targetDate.getDate() + 60);
-
-    const arrivalDate = targetDate.toISOString().split("T")[0];
+    const arrivalDate = dateOffset(60);
 
     const { data: bookings, error } = await supabaseAdmin
         .from("bookings")
@@ -95,7 +89,7 @@ export async function checkSixtyDayReservations() {
 }
 
 // Run every morning at 8 AM.
-cron.schedule("0 8 * * *", checkSixtyDayReservations);
+cron.schedule("0 8 * * *", checkSixtyDayReservations, { timezone: hotelTimeZone });
 
 // this is for testing purposes. When restarting backend, it sends payment emails immediately. Otherwise sent at 8 AM
 checkSixtyDayReservations(); 

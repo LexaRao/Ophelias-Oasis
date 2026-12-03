@@ -1,3 +1,6 @@
+import { dateOffset } from "../../../shared/hotelDate.mjs";
+export { dateOffset };
+
 export const plans = {
   conventional: {
     name: "Flexible stay",
@@ -24,12 +27,6 @@ export const plans = {
   },
 };
 
-export function dateOffset(days = 0, from = new Date()) {
-  const date =
-    typeof from === "string" ? new Date(`${from}T12:00:00`) : new Date(from);
-  date.setDate(date.getDate() + days);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
 
 export function nightsBetween(arrival, departure) {
   return Math.round(

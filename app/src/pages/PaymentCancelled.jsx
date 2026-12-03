@@ -10,7 +10,7 @@ export default function PaymentCancelled() {
                 You can return and try again.
             </p>
 
-            <Link to="/reservation">Return to Reservations</Link>
+            <Link to="/guest">View my reservations</Link>
         </div>
     );
 }

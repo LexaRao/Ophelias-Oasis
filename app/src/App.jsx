@@ -29,6 +29,7 @@ import AuthProvider from "./auth/AuthProvider";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import AuthContinue from "./auth/AuthContinue";
 import AccountDashboard from "./pages/AccountDashboard";
+import StaffOperations from "./pages/StaffOperations";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentCancelled from "./pages/PaymentCancelled";
 import "./App.css";
@@ -56,6 +57,9 @@ export default function App() {
               </Route>
               <Route element={<ProtectedRoute role="staff" />}>
                 <Route path="/staff" element={<AccountDashboard />} />
+                <Route path="/staff/arrivals" element={<StaffOperations key="arrivals" section="arrivals" />} />
+                <Route path="/staff/current-guests" element={<StaffOperations key="current" section="current" />} />
+                <Route path="/staff/reports" element={<StaffOperations key="reports" section="reports" />} />
               </Route>
               <Route path="/auth/continue" element={<AuthContinue />} />
               <Route path="/signUp" element={<SignUp />} />

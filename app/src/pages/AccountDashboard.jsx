@@ -1,14 +1,35 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "../supabaseClient";
 import { useAuth } from "../auth/AuthContext";
 import PageHeading from "../components/PageHeading";
+import { prepaidRequest } from "../prepaidPayments";
+import { StaffLinks } from "./StaffOperations";
 import { displayDate, money, plans } from "../demo/booking";
 
 export default function AccountDashboard() {
   const { user, isStaff } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+  const [search, setSearch] = useSearchParams();
+  const [cancelling, setCancelling] = useState(false);
+  const [feedback, setFeedback] = useState("");
+  const [refresh, setRefresh] = useState(0);
+
+  async function cancelReservation(id) {
+    setCancelling(true);
+    setFeedback("");
+    try {
+      await prepaidRequest("cancel-prepaid", id);
+      setSearch({}, { replace: true });
+      setFeedback("Your reservation was cancelled.");
+    } catch (err) {
+      setFeedback(err.message);
+    } finally {
+      setCancelling(false);
+      setRefresh(value => value + 1);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -51,7 +72,7 @@ export default function AccountDashboard() {
     return () => {
       active = false;
     };
-  }, [user.id, isStaff]);
+  }, [user.id, isStaff, refresh]);
 
   if (error) {
     return (
@@ -84,6 +105,7 @@ export default function AccountDashboard() {
           </Link>
         )}
       </PageHeading>
+      {isStaff && <StaffLinks />}
       {isStaff && (
         <div className="metrics">
           <article>
@@ -109,6 +131,7 @@ export default function AccountDashboard() {
                 <th>Plan</th>
                 <th>Status</th>
                 <th>Total · AUD</th>
+                {!isStaff && <th aria-label="Reservation actions" />}
               </tr>
             </thead>
             <tbody>
@@ -138,6 +161,30 @@ export default function AccountDashboard() {
                     </span>
                   </td>
                   <td>{money(booking.total_cost)}</td>
+                  {!isStaff && (
+                    <td>
+                      {booking.reservation_type === "prepaid" && booking.status === "pending" && (
+                        search.get("cancel") === booking.id ? (
+                          <div>
+                            <p>Cancel this unpaid stay?</p>
+                            <button disabled={cancelling} onClick={() => cancelReservation(booking.id)}>
+                              {cancelling ? "Cancelling…" : "Yes, cancel reservation"}
+                            </button>
+                            <button className="secondary" disabled={cancelling} onClick={() => setSearch({}, { replace: true })}>
+                              Keep reservation
+                            </button>
+                          </div>
+                        ) : (
+                          <button className="secondary" disabled={cancelling} onClick={() => {
+                            setFeedback("");
+                            setSearch({ cancel: booking.id }, { replace: true });
+                          }}>
+                            Cancel reservation
+                          </button>
+                        )
+                      )}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -146,6 +193,7 @@ export default function AccountDashboard() {
       ) : (
         <p className="empty-state">No reservations yet.</p>
       )}
+      <p role="status">{feedback}</p>
     </div>
   );
 }

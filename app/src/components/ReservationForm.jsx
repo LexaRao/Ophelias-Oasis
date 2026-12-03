@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../supabaseClient";
+import { dateOffset, nightsBetween } from "../demo/booking";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 export default function ReservationForm() {
@@ -45,14 +46,7 @@ export default function ReservationForm() {
 
 
     function getDaysInAdvance() {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-
-        const arrivalDate = new Date(arrival + "T00:00:00");
-
-        const difference = arrivalDate - today;
-
-        return difference / (1000 * 60 * 60 * 24);
+        return nightsBetween(dateOffset(), arrival);
     }
 
 
@@ -337,7 +331,7 @@ export default function ReservationForm() {
                 type="date"
                 value={arrival}
                 onChange={(event) => setArrival(event.target.value)}
-                min={new Date().toISOString().split("T")[0]}
+                min={dateOffset()}
                 required
             />
 

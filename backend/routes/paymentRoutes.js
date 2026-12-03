@@ -3,7 +3,10 @@ import stripe from "../stripe.js";
 import supabaseAdmin from "../supabaseAdmin.js";
 import resend from "../resend.js";
 
+import prepaidRoutes from "./prepaidRoutes.js";
+
 const router = express.Router();
+router.use(prepaidRoutes);
 router.post(
     "/webhook",
     express.raw({ type: "application/json" }),
@@ -107,7 +110,8 @@ router.post(
                         status: "confirmed"
                     })
                     .eq("id", reservationId)
-                    .select();
+                    .eq("status", "pending")
+                    .select("id");
 
                 if (error) {
                     console.error("Supabase booking update failed:", error);
@@ -115,13 +119,11 @@ router.post(
                         error: "Failed to confirm reservation."
                     });
                 }
-
-                if (!data || data.length === 0) {
-                    console.error("No booking found with ID:", reservationId);
-
-                    return res.status(404).json({
-                        error: "Booking not found."
-                    });
+                if (!data.length) {
+                    // A repeated notification can arrive after confirmation or cancellation.
+                    const existing = await supabaseAdmin.from("bookings").select("id")
+                        .eq("id", reservationId).maybeSingle().throwOnError();
+                    if (!existing.data) return res.status(404).json({ error: "Booking not found." });
                 }
             }
 
@@ -225,53 +227,6 @@ router.post(
         }
     }
 );
-
-router.post("/create-checkout-session", async (req, res) => {
-    try {
-        const { amount, reservationId } = req.body;
-
-        if (!amount || !reservationId) {
-            return res.status(400).json({
-                error: "Missing payment information."
-            });
-        }
-
-        const session = await stripe.checkout.sessions.create({
-            mode: "payment",
-
-            line_items: [
-                {
-                    price_data: {
-                        currency: "aud",
-                        product_data: {
-                            name: "Ophelia's Oasis - Prepaid Reservation"
-                        },
-                        unit_amount: Math.round(amount * 100)
-                    },
-                    quantity: 1
-                }
-            ],
-
-            metadata: {
-                reservation_id: reservationId
-            },
-
-            success_url: "http://localhost:5173/payment-success",
-            cancel_url: "http://localhost:5173/payment-cancelled"
-        });
-
-        res.json({
-            url: session.url
-        });
-
-    } catch (error) {
-        console.error("Stripe error:", error);
-
-        res.status(500).json({
-            error: "Unable to create checkout session."
-        });
-    }
-});
 
 router.post("/create-card-setup", async (req, res) => {
     try {

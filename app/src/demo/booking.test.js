@@ -13,6 +13,9 @@ const stay = (advance, count = 3, plan = "conventional", bookings = []) =>
   );
 
 test("date calculations cross year and daylight-saving boundaries", () => {
+  assert.equal(dateOffset(0, new Date("2026-12-03T07:59:59Z")), "2026-12-02");
+  assert.equal(dateOffset(0, new Date("2026-12-03T08:00:00Z")), "2026-12-03");
+  assert.equal(dateOffset(0, new Date("2026-07-01T07:00:00Z")), "2026-07-01");
   assert.equal(dateOffset(1, "2026-12-31"), "2027-01-01");
   assert.equal(nightsBetween("2026-03-07", "2026-03-09"), 2);
 });
