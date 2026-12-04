@@ -4,7 +4,7 @@ function runAllTestsandReport(listPagesFromSystem) {
     import "Testing-Modules/*.jsx";
 
     // Just value for the testing script.
-    const testScriptLength = 16 * 2;
+    const testScriptLength = 17 * 2;
     testScriptSummery = vector(length=testScriptLength);
 
     // Define requirements for Payment System Testing.
@@ -70,6 +70,10 @@ function runAllTestsandReport(listPagesFromSystem) {
     // Define the test case for the scale of the reservation.
     testScriptSummery[30] = pageTestRST(listPagesFromSystem[15].shoppingCartAppSystem);
     testScriptSummery[31] = runTestRST();
+
+    // Define the group modification testing functions.
+    testScriptSummery[32] = pageTestGMT(listPagesFromSystem[16].shoppingCartAppSystem)
+    testScriptSummery[33] = runTestGMT();
 
     // Return the data for the program.
     return testScriptSummery;
