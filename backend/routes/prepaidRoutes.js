@@ -84,7 +84,7 @@ router.post("/create-checkout-session", loadBooking, async (req, res) => {
             quantity: 1,
         }],
         metadata: { reservation_id: booking.id },
-        success_url: frontend + "/payment-success",
+        success_url: frontend + "/payment-success?flow=payment",
         cancel_url: frontend + "/guest?cancel=" + booking.id,
     }, { idempotencyKey: "prepaid-checkout-" + booking.id });
 

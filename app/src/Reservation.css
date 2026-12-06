@@ -1,0 +1,166 @@
+.reservation-page {
+  max-width: 80rem;
+  margin: 0 auto;
+}
+.stay-steps {
+  display: flex;
+  justify-content: center;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 2.5rem;
+}
+.stay-steps li {
+  position: relative;
+  flex: 1;
+  max-width: 14rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.stay-steps li + li::before {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  width: calc(100% - 2rem);
+  right: calc(50% + 1rem);
+  border-top: 1px solid var(--border);
+}
+.stay-steps span {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0 auto 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+.stay-steps [aria-current] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.stay-steps [aria-current] span {
+  background: var(--accent);
+  color: white;
+}
+.calendar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(12rem, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.stay-calendar,
+.stay-panel,
+.stay-dates {
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+}
+.calendar-bar,
+.stay-dates {
+  background: var(--surface);
+}
+.calendar-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-radius: 0.6rem 0.6rem 0 0;
+}
+.calendar-bar h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.calendar-bar button {
+  padding: 0.3rem 0.8rem;
+}
+.stay-months {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.stay-month {
+  padding: 1.25rem 0.75rem;
+}
+.stay-month + .stay-month {
+  border-left: 1px solid var(--border);
+}
+.stay-month h3 {
+  text-align: center;
+  font-size: 1.1rem;
+}
+.stay-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.stay-days small {
+  text-align: center;
+  padding: 0.5rem 0;
+  color: var(--muted);
+}
+.stay-days button {
+  color: var(--ink);
+  background: transparent;
+  padding: 0;
+  min-height: 2.5rem;
+}
+.stay-days .in-range {
+  background: var(--surface);
+  border-radius: 0;
+}
+.stay-days button:hover:enabled {
+  border-color: var(--accent);
+}
+.stay-days button[aria-pressed="true"] {
+  background: var(--accent);
+  color: white;
+}
+.stay-dates,
+.stay-panel {
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.stay-dates {
+  display: grid;
+  gap: 1rem;
+}
+.stay-panel {
+  max-width: 42rem;
+  margin: 0 auto;
+}
+.stay-panel h2 {
+  font-size: 1.7rem;
+}
+.stay-caption {
+  color: var(--muted);
+}
+.stay-panel .plan-option:has(input:disabled) {
+  opacity: 0.65;
+  cursor: default;
+}
+.stay-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+}
+.stay-panel ~ .stay-actions,
+.stay-panel ~ .form-message {
+  max-width: 42rem;
+  margin-inline: auto;
+}
+@media (max-width: 56rem) {
+  .calendar-layout {
+    grid-template-columns: 1fr;
+  }
+  .stay-dates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 40rem) {
+  .stay-months {
+    grid-template-columns: 1fr;
+  }
+  .stay-month + .stay-month {
+    display: none;
+  }
+  .stay-steps li {
+    font-size: 0.8rem;
+  }
+}

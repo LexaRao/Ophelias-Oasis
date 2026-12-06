@@ -308,7 +308,7 @@ router.post("/create-card-setup", async (req, res) => {
             },
 
             success_url:
-                `${process.env.FRONTEND_URL}/payment-success`,
+                `${process.env.FRONTEND_URL.replace(/\/$/, "")}/payment-success?flow=setup`,
 
             cancel_url:
                 `${process.env.FRONTEND_URL}/payment-cancelled`

@@ -29,7 +29,7 @@ export async function sendPaymentReminder(booking, email) {
         },
 
         success_url:
-            `${process.env.FRONTEND_URL}/payment-success`,
+            `${process.env.FRONTEND_URL.replace(/\/$/, "")}/payment-success?flow=payment`,
 
         cancel_url:
             `${process.env.FRONTEND_URL}/payment-cancelled`
