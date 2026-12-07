@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "../supabaseClient";
 import { useAuth } from "../auth/AuthContext";
@@ -6,6 +6,18 @@ import PageHeading from "../components/PageHeading";
 import { prepaidRequest } from "../prepaidPayments";
 import { StaffLinks } from "./StaffOperations";
 import { displayDate, money, plans } from "../demo/booking";
+
+function cancellationPolicy(booking, fee) {
+  if (booking.status === "pending")
+    return "You can cancel this unpaid stay at no charge.";
+  if (["prepaid", "sixty_day"].includes(booking.reservation_type)) {
+    return "This reservation is non-refundable. Your payment will be retained.";
+  }
+  if (fee == null)
+    return "Please contact the hotel to verify your first night’s rate.";
+  if (Number(fee) === 0) return "You can cancel this reservation at no charge.";
+  return `The cancellation fee would be ${money(fee)} AUD, equal to your first night.`;
+}
 
 export default function AccountDashboard() {
   const { user, isStaff } = useAuth();
@@ -16,18 +28,26 @@ export default function AccountDashboard() {
   const [feedback, setFeedback] = useState("");
   const [refresh, setRefresh] = useState(0);
 
-  async function cancelReservation(id) {
+  async function cancelReservation(booking, fee) {
     setCancelling(true);
     setFeedback("");
     try {
-      await prepaidRequest("cancel-prepaid", id);
+      if (booking.status === "pending") {
+        await prepaidRequest("cancel-prepaid", booking.id);
+      } else {
+        const { error } = await supabase.rpc("cancel_guest_stay", {
+          stay_id: booking.id,
+          expected_fee: fee,
+        });
+        if (error) throw error;
+      }
       setSearch({}, { replace: true });
       setFeedback("Your reservation was cancelled.");
     } catch (err) {
       setFeedback(err.message);
     } finally {
       setCancelling(false);
-      setRefresh(value => value + 1);
+      setRefresh((value) => value + 1);
     }
   }
 
@@ -42,7 +62,7 @@ export default function AccountDashboard() {
           )
           .order("arrival_date");
         if (!isStaff) bookingsQuery = bookingsQuery.eq("user_id", user.id);
-        const [profile, bookings, rooms] = await Promise.all([
+        const [profile, bookings, rooms, cancellations] = await Promise.all([
           supabase
             .from("profiles")
             .select("first_name, last_name")
@@ -54,14 +74,23 @@ export default function AccountDashboard() {
                 .from("rooms")
                 .select("id", { count: "exact", head: true })
             : Promise.resolve({ count: 0 }),
+          isStaff ? { data: [] } : supabase.rpc("guest_cancellation_options"),
         ]);
-        if (profile.error || bookings.error || rooms.error)
+        if (
+          profile.error ||
+          bookings.error ||
+          rooms.error ||
+          cancellations.error
+        )
           throw new Error("Dashboard query failed");
         if (active)
           setData({
             profile: profile.data,
             bookings: bookings.data,
             rooms: rooms.count,
+            fees: new Map(
+              cancellations.data.map((row) => [row.booking_id, row.fee]),
+            ),
           });
       } catch {
         if (active)
@@ -135,58 +164,93 @@ export default function AccountDashboard() {
               </tr>
             </thead>
             <tbody>
-              {data.bookings.map((booking) => (
-                <tr key={booking.id}>
-                  {isStaff && (
-                    <td>
-                      {[
-                        booking.profiles?.first_name,
-                        booking.profiles?.last_name,
-                      ]
-                        .filter(Boolean)
-                        .join(" ") || "Guest"}
-                    </td>
-                  )}
-                  <td>
-                    {displayDate(booking.arrival_date)} —{" "}
-                    {displayDate(booking.departure_date)}
-                  </td>
-                  <td>
-                    {plans[booking.reservation_type]?.name ||
-                      booking.reservation_type}
-                  </td>
-                  <td>
-                    <span className="badge">
-                      {booking.status.replaceAll("_", " ")}
-                    </span>
-                  </td>
-                  <td>{money(booking.total_cost)}</td>
-                  {!isStaff && (
-                    <td>
-                      {booking.reservation_type === "prepaid" && booking.status === "pending" && (
-                        search.get("cancel") === booking.id ? (
-                          <div>
-                            <p>Cancel this unpaid stay?</p>
-                            <button disabled={cancelling} onClick={() => cancelReservation(booking.id)}>
-                              {cancelling ? "Cancelling…" : "Yes, cancel reservation"}
+              {data.bookings.map((booking) => {
+                const unpaidPrepaid =
+                  booking.status === "pending" &&
+                  booking.reservation_type === "prepaid";
+                const canCancel =
+                  !isStaff && (unpaidPrepaid || data.fees.has(booking.id));
+                const open = canCancel && search.get("cancel") === booking.id;
+                const fee = unpaidPrepaid ? 0 : data.fees.get(booking.id);
+                return (
+                  <Fragment key={booking.id}>
+                    <tr>
+                      {isStaff && (
+                        <td>
+                          {[
+                            booking.profiles?.first_name,
+                            booking.profiles?.last_name,
+                          ]
+                            .filter(Boolean)
+                            .join(" ") || "Guest"}
+                        </td>
+                      )}
+                      <td>
+                        {displayDate(booking.arrival_date)} —{" "}
+                        {displayDate(booking.departure_date)}
+                      </td>
+                      <td>
+                        {plans[booking.reservation_type]?.name ||
+                          booking.reservation_type}
+                      </td>
+                      <td>
+                        <span className="badge">
+                          {booking.status.replaceAll("_", " ")}
+                        </span>
+                      </td>
+                      <td>{money(booking.total_cost)}</td>
+                      {!isStaff && (
+                        <td>
+                          {canCancel && (
+                            <button
+                              className="secondary"
+                              aria-expanded={open}
+                              disabled={cancelling}
+                              onClick={() => {
+                                setFeedback("");
+                                setSearch(open ? {} : { cancel: booking.id }, {
+                                  replace: true,
+                                });
+                              }}
+                            >
+                              Cancel reservation
                             </button>
-                            <button className="secondary" disabled={cancelling} onClick={() => setSearch({}, { replace: true })}>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                    {open && (
+                      <tr>
+                        <td colSpan={5}>
+                          <strong>
+                            Cancel your stay from{" "}
+                            {displayDate(booking.arrival_date)} to{" "}
+                            {displayDate(booking.departure_date)}?
+                          </strong>
+                          <p>{cancellationPolicy(booking, fee)}</p>
+                          <div className="button-row">
+                            <button
+                              className="secondary"
+                              disabled={cancelling}
+                              onClick={() => setSearch({}, { replace: true })}
+                            >
                               Keep reservation
                             </button>
+                            <button
+                              disabled={cancelling || fee == null}
+                              onClick={() => cancelReservation(booking, fee)}
+                            >
+                              {cancelling
+                                ? "Cancelling…"
+                                : "Confirm cancellation"}
+                            </button>
                           </div>
-                        ) : (
-                          <button className="secondary" disabled={cancelling} onClick={() => {
-                            setFeedback("");
-                            setSearch({ cancel: booking.id }, { replace: true });
-                          }}>
-                            Cancel reservation
-                          </button>
-                        )
-                      )}
-                    </td>
-                  )}
-                </tr>
-              ))}
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
             </tbody>
           </table>
         </div>

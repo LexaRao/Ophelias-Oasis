@@ -576,6 +576,29 @@
 .stay-card h2 {
   margin-top: 1.5rem;
 }
+.staff-navigation {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.staff-navigation .button:not([aria-current]) {
+  border-color: #9ba89a;
+  background: var(--surface);
+  color: var(--ink);
+}
+.staff-navigation .button:not([aria-current]):hover {
+  border-color: var(--accent);
+  background: #e9ece4;
+}
+@media (max-width: 44rem) {
+  .staff-navigation {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .staff-navigation .button {
+    padding-inline: 0.5rem;
+  }
+}
 .quick-links {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

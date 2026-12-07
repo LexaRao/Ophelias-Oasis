@@ -20,13 +20,13 @@ const planNames = {
 
 export function StaffLinks() {
   return (
-    <nav className="quick-links no-print" aria-label="Staff workspace">
-      <NavLink end to="/staff">
+    <nav className="staff-navigation no-print" aria-label="Staff workspace">
+      <NavLink className="button" end to="/staff">
         Dashboard
       </NavLink>
-      <NavLink to="/staff/arrivals">Today’s arrivals</NavLink>
-      <NavLink to="/staff/current-guests">Current guests</NavLink>
-      <NavLink to="/staff/reports">Reports</NavLink>
+      <NavLink className="button" to="/staff/arrivals">Today’s arrivals</NavLink>
+      <NavLink className="button" to="/staff/current-guests">Current guests</NavLink>
+      <NavLink className="button" to="/staff/reports">Reports</NavLink>
     </nav>
   );
 }
