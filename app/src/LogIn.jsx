@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { supabase } from "./supabaseClient";
+import { liveBackend, supabase } from "./supabaseClient";
 import { useAuth } from "./auth/AuthContext";
 import AuthContinue from "./auth/AuthContinue";
 import AccountStatus from "./auth/AccountStatus";
@@ -20,7 +20,7 @@ export default function LogIn() {
     event.preventDefault();
     if (!supabase) {
       setMessage(
-        "Supabase is not configured locally. The guest and staff previews still work without an account.",
+        "Login is unavailable. Please check the local Supabase configuration.",
       );
       return;
     }
@@ -50,7 +50,7 @@ export default function LogIn() {
       <h1>Log in</h1>
       {!supabase && (
         <p className="demo-notice">
-          Live login is offline. Explore with a demo account.
+          {liveBackend ? "Login is unavailable." : "Live login is offline. Explore with a demo account."}
         </p>
       )}
       <form className="card auth-form" onSubmit={handleLogIn}>
@@ -78,14 +78,16 @@ export default function LogIn() {
           {busy ? "Logging in…" : "Log in"}
         </button>
         <p role="alert">{message}</p>
-        <div className="button-row">
-          <Link className="button secondary" to="/preview/guest">
-            Guest demo
-          </Link>
-          <Link className="button secondary" to="/preview/staff">
-            Staff demo
-          </Link>
-        </div>
+        {!liveBackend && (
+          <div className="button-row">
+            <Link className="button secondary" to="/preview/guest">
+              Guest demo
+            </Link>
+            <Link className="button secondary" to="/preview/staff">
+              Staff demo
+            </Link>
+          </div>
+        )}
         <Link to={authLink("/signUp", next)}>Create an account</Link>
       </form>
     </div>

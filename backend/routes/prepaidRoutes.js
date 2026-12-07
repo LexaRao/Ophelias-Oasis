@@ -27,6 +27,7 @@ async function loadBooking(req, res, next) {
             .maybeSingle().throwOnError();
         if (!booking.data) return res.status(404).json({ error: "Prepaid reservation not found." });
         req.booking = booking.data;
+        req.guestEmail = data.user.email;
         next();
     } catch (error) {
         next(error);
@@ -72,9 +73,11 @@ router.post("/create-checkout-session", loadBooking, async (req, res) => {
         }
         return res.json({ url: open.url });
     }
+    if (!req.guestEmail) return res.status(400).json({ error: "Guest email not found." });
     const frontend = process.env.FRONTEND_URL.replace(/\/$/, "");
     const session = await stripe.checkout.sessions.create({
         mode: "payment",
+        customer_email: req.guestEmail,
         line_items: [{
             price_data: {
                 currency: "aud",

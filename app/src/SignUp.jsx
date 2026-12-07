@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { supabase } from "./supabaseClient";
+import { liveBackend, supabase } from "./supabaseClient";
 import { useAuth } from "./auth/AuthContext";
 import AuthContinue from "./auth/AuthContinue";
 import AccountStatus from "./auth/AccountStatus";
@@ -22,7 +22,7 @@ export default function SignUp() {
     event.preventDefault();
     if (!supabase) {
       setMessage(
-        "Supabase is not configured locally. Use the preview links to explore without an account.",
+        "Account creation is unavailable. Please check the local Supabase configuration.",
       );
       return;
     }
@@ -66,7 +66,7 @@ export default function SignUp() {
       <h1>Create an account</h1>
       {!supabase && (
         <p className="demo-notice">
-          Account creation is offline. You can still explore the guest demo.
+          {liveBackend ? "Account creation is unavailable." : "Account creation is offline. You can still explore the guest demo."}
         </p>
       )}
       <form className="card auth-form" onSubmit={handleSignUp}>
@@ -112,9 +112,11 @@ export default function SignUp() {
           {busy ? "Creating account…" : "Sign Up"}
         </button>
         <p role="alert">{message}</p>
-        <p>
-          <Link to="/preview/guest">Explore the guest demo ↗</Link>
-        </p>
+        {!liveBackend && (
+          <p>
+            <Link to="/preview/guest">Explore the guest demo ↗</Link>
+          </p>
+        )}
         <Link to={authLink("/logIn", next)}>
           Already have an account? Log in
         </Link>

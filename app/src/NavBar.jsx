@@ -7,6 +7,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 import { useAuth } from "./auth/AuthContext";
+import { liveBackend } from "./supabaseClient";
 import "./NavBar.css";
 
 export default function NavBar() {
@@ -99,8 +100,12 @@ export default function NavBar() {
         <nav aria-label="Footer">
           <Link to="/about">Our location</Link>
           <Link to="/policies">Booking policies</Link>
-          <Link to="/preview/guest">Guest demo</Link>
-          <Link to="/preview/staff">Staff demo</Link>
+          {!liveBackend && (
+            <>
+              <Link to="/preview/guest">Guest demo</Link>
+              <Link to="/preview/staff">Staff demo</Link>
+            </>
+          )}
         </nav>
         <small>
           © {new Date().getFullYear()} Ophelia’s Oasis · A school project

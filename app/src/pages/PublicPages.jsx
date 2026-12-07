@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import PageHeading from "../components/PageHeading";
 import { plans } from "../demo/booking";
+import { liveBackend } from "../supabaseClient";
 
 const photos = [
   {
@@ -199,8 +200,8 @@ export function About() {
         <details>
           <summary>How can I manage my stay?</summary>
           <p>
-            Review your dates, booking plan, and bill in{" "}
-            <Link to="/preview/guest">My stay</Link>.
+            Review your reservations in{" "}
+            <Link to={liveBackend ? "/guest" : "/preview/guest"}>My stay</Link>.
           </p>
         </details>
       </section>
